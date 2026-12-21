@@ -1,11 +1,9 @@
 export type Mode = "transcribe" | "edit";
-export type Tone = "casual" | "professional" | "auto";
 export type EditCommand = "summarize" | "bullet" | "rewrite" | "custom";
 
 export interface TranscribeRequest {
   audio: Blob;
   mode: Mode;
-  tone: Tone;
   /** For edit mode: the text to edit */
   text?: string;
   /** For edit mode: the command to apply */

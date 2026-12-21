@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { transcribeAudio } from "../../src/groq-whisper.js";
 import { processWithLLM } from "../../src/groq-llm.js";
-import { loadDictionary, applyDictionary } from "../../src/dictionary.js";
+import { applyDictionary, dictionary } from "../../src/dictionary.js";
 import { removeFillers } from "../../src/filler-cleanup.js";
 import { checkKey } from "../../src/auth.js";
 import { MEETING_SUMMARY_PROMPT, MEETING_ACTION_ITEMS_PROMPT } from "../../src/prompts/meeting.js";
@@ -9,25 +9,6 @@ import type { GroqChatMessage, MeetingResponse } from "../../src/types.js";
 
 // Max audio size we'll accept for direct transcription (under Groq's 25MB limit)
 const MAX_AUDIO_SIZE = 24 * 1024 * 1024; // 24MB
-
-function getDictionary() {
-  return loadDictionary({
-    terms: {
-      groq: "Groq",
-      whisperflow: "WhisperFlow",
-      wisprflow: "WisprFlow",
-      netlify: "Netlify",
-      deskloop: "DeskLoop",
-      "desk loop": "DeskLoop",
-      bullhorn: "Bullhorn",
-      supabase: "Supabase",
-    },
-    // Whisper has no en-GB option but mirrors the prompt's spelling, so prime it with British forms.
-    promptHints:
-      "UK English: we organised and prioritised the programme, analysed the behaviour and realised the colour was centred. " +
-      "Consortia, DeskLoop, Sofee, Bullhorn, Supabase, Groq, Netlify",
-  });
-}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -126,7 +107,6 @@ async function handleTranscribeChunk(req: Request): Promise<Response> {
   const auth = authenticate(req);
   if (auth instanceof Response) return auth;
   const { apiKey } = auth;
-  const dictionary = getDictionary();
 
   const audioOrError = await extractAudio(req);
   if (audioOrError instanceof Response) return audioOrError;
@@ -214,7 +194,6 @@ async function handleFullPipeline(req: Request): Promise<Response> {
   const auth = authenticate(req);
   if (auth instanceof Response) return auth;
   const { apiKey } = auth;
-  const dictionary = getDictionary();
 
   const audioOrError = await extractAudio(req);
   if (audioOrError instanceof Response) return audioOrError;

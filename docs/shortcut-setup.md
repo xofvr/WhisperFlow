@@ -6,7 +6,7 @@ This guide walks you through creating the WhisperFlow dictation shortcut on your
 
 - Your WhisperFlow Netlify site is deployed
 - You have your site URL (e.g., `https://your-site.netlify.app`)
-- You have your `WHISPERFLOW_SECRET` value
+- You have your personal key (run `npm run new-key -- <name>` and add the entry it prints to `WHISPERFLOW_KEYS`)
 
 ## Basic Dictation Shortcut
 
@@ -48,10 +48,9 @@ Open the **Shortcuts** app on your iPhone and tap **+** to create a new shortcut
    - **Method**: POST
    - **Headers**: Add header
      - Key: `x-api-key`
-     - Value: `your-secret-here`
+     - Value: `your-key-here`
    - **Request Body**: JSON
      - Add field: Key = `audio`, Value = **Base64 Encoded** (select the variable from Step 4)
-     - Add field: Key = `tone`, Value = `auto`
 
 ### Step 6: Add "Copy to Clipboard" Action
 
@@ -85,17 +84,9 @@ Open the **Shortcuts** app on your iPhone and tap **+** to create a new shortcut
 4. **Wait ~1-2 seconds** — you'll feel a vibration and see a notification when done
 5. **Paste anywhere** — the clean text is in your clipboard
 
-## Tone Modes
-
-Change the `tone` field value in Step 5 to switch modes:
-
-- `auto` — general-purpose cleanup (default)
-- `casual` — conversational tone for messaging apps
-- `professional` — polished tone for emails and documents
-
 ## Tips
 
 - **Speak naturally**: Don't worry about saying "um" or "uh" — they're automatically removed
 - **British English**: Output uses British spelling (colour, organise, etc.)
 - **Custom terms**: Add your own terms to `config/dictionary.json` in the repo and redeploy
-- **Long recordings**: Groq supports up to 25MB audio files (~10+ minutes)
+- **Long recordings**: Netlify caps a request at about 6MB, so keep Shortcut dictations to a few minutes. For meetings, use the web app at `/app.html`, which splits the audio into chunks
