@@ -6,9 +6,10 @@ A personal, low-cost alternative to [WisprFlow](https://wisprflow.ai/) that runs
 
 ## Features
 
-- **Fast transcription** via Groq Whisper Large v3 Turbo (216x real-time speed)
+- **Fast transcription** via Groq Whisper Large v3
 - **British English** spelling throughout
 - **Custom dictionary** for your own terms, names, and acronyms
+- **Meetings**: record or upload audio in the web app for a transcript, summary and action items
 - **Action Button** — press and hold to dictate, text lands in your clipboard
 
 ## How It Works
@@ -77,6 +78,18 @@ Also supports multipart/form-data and raw binary body (with params via query str
 
 **Response:** Plain text (the transcribed text).
 
+### `POST /api/meeting`
+
+Takes the same `x-api-key` header and audio formats, and returns JSON. What it does depends on `?action=`:
+
+| Action | Body | Returns |
+|--------|------|---------|
+| `transcribe` | One audio chunk. Optional `&context=` takes the end of the previous chunk's transcript | `{ transcript }` |
+| `summarize` | `{ "transcript": "..." }` | `{ transcript, summary, actionItems }` |
+| *(none)* | One small audio file | `{ transcript, summary, actionItems }` |
+
+The web app uses the first two to get long recordings past Netlify's request size limit.
+
 ## Custom Dictionary
 
 Edit `config/dictionary.json` to add your own terms:
@@ -87,16 +100,18 @@ Edit `config/dictionary.json` to add your own terms:
     "groq": "Groq",
     "mycompany": "MyCompany"
   },
-  "promptHints": "Groq, MyCompany"
+  "promptHints": "UK English: we organised the programme. Groq, MyCompany"
 }
 ```
 
 - `terms`: Maps misspellings/variants to the correct form (applied after transcription)
-- `promptHints`: Fed to Whisper's prompt parameter to bias vocabulary recognition
+- `promptHints`: Fed to Whisper's prompt parameter to bias vocabulary and spelling. Keep it short, as Whisper's prompt is capped at 224 tokens
+
+Both endpoints read this file. Redeploy after editing it.
 
 ## Cost
 
-- **Groq Whisper**: ~$0.04/hour of audio (~$0.0006 per 30s dictation)
+- **Groq Whisper**: ~$0.11/hour of audio (~$0.001 per 30s dictation), plus a small amount for the LLM when you use edit commands or meeting summaries
 - **Netlify**: Free tier (125k requests/month)
 - **Effective cost**: Essentially free for personal use
 

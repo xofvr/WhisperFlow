@@ -3,7 +3,11 @@
     "groq": "Groq",
     "whisperflow": "WhisperFlow",
     "wisprflow": "WisprFlow",
-    "netlify": "Netlify"
+    "netlify": "Netlify",
+    "deskloop": "DeskLoop",
+    "desk loop": "DeskLoop",
+    "bullhorn": "Bullhorn",
+    "supabase": "Supabase"
   },
-  "promptHints": "Groq, WhisperFlow, WisprFlow, Netlify"
+  "promptHints": "UK English: we organised and prioritised the programme, analysed the behaviour and realised the colour was centred. Consortia, DeskLoop, Sofee, Bullhorn, Supabase, Groq, Netlify, WhisperFlow, WisprFlow"
 }

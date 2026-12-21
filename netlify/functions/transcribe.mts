@@ -1,23 +1,11 @@
 import type { Context, Config } from "@netlify/functions";
 import { transcribeAudio } from "../../src/groq-whisper.js";
 import { processWithLLM } from "../../src/groq-llm.js";
-import { loadDictionary, applyDictionary } from "../../src/dictionary.js";
+import { applyDictionary, dictionary } from "../../src/dictionary.js";
 import { removeFillers } from "../../src/filler-cleanup.js";
 import { checkKey } from "../../src/auth.js";
 import { COMMAND_PROMPTS } from "../../src/prompts/commands.js";
-import type { Mode, Tone, EditCommand, GroqChatMessage } from "../../src/types.js";
-
-function getDictionary() {
-  return loadDictionary({
-    terms: {
-      groq: "Groq",
-      whisperflow: "WhisperFlow",
-      wisprflow: "WisprFlow",
-      netlify: "Netlify",
-    },
-    promptHints: "Groq, WhisperFlow, WisprFlow, Netlify",
-  });
-}
+import type { Mode, EditCommand, GroqChatMessage } from "../../src/types.js";
 
 function errorResponse(message: string, status: number): Response {
   console.error(`[WhisperFlow] Error ${status}: ${message}`);
@@ -64,19 +52,16 @@ export default async (req: Request, _context: Context) => {
       return errorResponse("GROQ_API_KEY not configured", 500);
     }
 
-    const dictionary = getDictionary();
-
     // Support three input modes:
     // 1. JSON with base64 audio (preferred for Apple Shortcuts)
-    //    - { "audio": "base64string", "tone": "auto", "mode": "transcribe" }
+    //    - { "audio": "base64string", "mode": "transcribe" }
     // 2. Raw binary body (Content-Type: audio/*)
-    //    - tone/mode via query params
+    //    - mode via query params
     // 3. Multipart form-data (legacy)
-    //    - tone/mode via form fields
+    //    - mode via form fields
     const contentType = req.headers.get("content-type") || "";
     let audioFile: Blob;
     let mode: Mode;
-    let tone: Tone;
     let editText: string | null = null;
     let editCommand: EditCommand | null = null;
 
@@ -104,7 +89,6 @@ export default async (req: Request, _context: Context) => {
       }
       audioFile = new Blob([bytes], { type: "audio/m4a" });
       mode = (json.mode as Mode) || (url.searchParams.get("mode") as Mode) || "transcribe";
-      tone = (json.tone as Tone) || (url.searchParams.get("tone") as Tone) || "auto";
       editText = json.text || null;
       editCommand = (json.command as EditCommand) || null;
     } else if (contentType.includes("multipart/form-data")) {
@@ -124,7 +108,6 @@ export default async (req: Request, _context: Context) => {
       }
       audioFile = formAudio;
       mode = (formData.get("mode") as Mode) || "transcribe";
-      tone = (formData.get("tone") as Tone) || "auto";
       editText = formData.get("text") as string | null;
       editCommand = formData.get("command") as EditCommand | null;
     } else {
@@ -136,7 +119,6 @@ export default async (req: Request, _context: Context) => {
       const mimeType = contentType || "audio/m4a";
       audioFile = new Blob([body], { type: mimeType });
       mode = (url.searchParams.get("mode") as Mode) || "transcribe";
-      tone = (url.searchParams.get("tone") as Tone) || "auto";
       editText = url.searchParams.get("text");
       editCommand = url.searchParams.get("command") as EditCommand | null;
     }
@@ -144,7 +126,7 @@ export default async (req: Request, _context: Context) => {
     const audioSize = audioFile.size;
     const audioType = audioFile.type;
     console.log(`[WhisperFlow] Audio received: ${audioSize} bytes, type: ${audioType}`);
-    console.log(`[WhisperFlow] Mode: ${mode}, Tone: ${tone}`);
+    console.log(`[WhisperFlow] Mode: ${mode}`);
 
     let result: string;
 

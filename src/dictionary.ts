@@ -1,14 +1,14 @@
+import dictionaryConfig from "../config/dictionary.json" with { type: "json" };
 import type { Dictionary } from "./types.js";
 
-export function loadDictionary(raw: {
-  terms: Record<string, string>;
-  promptHints: string;
-}): Dictionary {
-  return {
-    terms: raw.terms,
-    promptHints: raw.promptHints,
-  };
-}
+/**
+ * Terms and prompt hints from config/dictionary.json, shared by every endpoint.
+ *
+ * Whisper has no en-GB option but mirrors the prompt's spelling, so promptHints
+ * opens with a sentence of British forms. Keep it short: the prompt is capped at
+ * 224 tokens, and meeting chunks add ~300 characters of context to it.
+ */
+export const dictionary: Dictionary = dictionaryConfig;
 
 export function applyDictionary(text: string, dictionary: Dictionary): string {
   let result = text;

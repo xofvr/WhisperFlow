@@ -32,10 +32,9 @@ Inside the **Dictate** section:
 2. **Get Contents of URL**:
    - URL: `https://your-site.netlify.app/api/transcribe`
    - Method: POST
-   - Headers: `x-api-key: your-secret`
+   - Headers: `x-api-key: your-key`
    - Body (Form):
      - `audio` = Recorded Audio (File)
-     - `tone` = `auto` (Text)
 3. **Copy to Clipboard**: Contents of URL
 4. **Show Notification**: Contents of URL
 
@@ -58,7 +57,7 @@ Inside the **Edit Selection** section:
 5. **Get Contents of URL**:
    - URL: `https://your-site.netlify.app/api/transcribe`
    - Method: POST
-   - Headers: `x-api-key: your-secret`
+   - Headers: `x-api-key: your-key`
    - Body (Form):
      - `audio` = Recorded Audio (File)
      - `mode` = `edit` (Text)
